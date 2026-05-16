@@ -2,6 +2,7 @@ import os
 import pandas as pd
 import psycopg2
 import streamlit as st
+import time
 
 DB_HOST = os.getenv("DB_HOST", "postgres")
 DB_PORT = int(os.getenv("DB_PORT", "5432"))
@@ -28,6 +29,7 @@ def load_data():
 
 
 st.title("FinTech Risk Dashboard")
+st.caption("Auto-refreshing every 3 seconds")
 
 df = load_data()
 
@@ -42,3 +44,6 @@ st.dataframe(df.head(20))
 
 st.subheader("Fraud Score Distribution")
 st.bar_chart(df["fraud_score"])
+
+time.sleep(3)
+st.rerun()

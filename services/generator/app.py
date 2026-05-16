@@ -3,16 +3,25 @@ import os
 import random
 import time
 from datetime import datetime, timezone
+from kafka.errors import NoBrokersAvailable
 
 from kafka import KafkaProducer
 
 KAFKA_BOOTSTRAP = os.getenv("KAFKA_BOOTSTRAP", "kafka:9092")
 TOPIC = os.getenv("TOPIC", "transactions")
 
-producer = KafkaProducer(
-    bootstrap_servers=KAFKA_BOOTSTRAP,
-    value_serializer=lambda v: json.dumps(v).encode("utf-8"),
-)
+producer = None
+
+while producer is None:
+    try:
+        producer = KafkaProducer(
+            bootstrap_servers=KAFKA_BOOTSTRAP,
+            value_serializer=lambda v: json.dumps(v).encode("utf-8"),
+        )
+        print("[generator] connected to Kafka")
+    except NoBrokersAvailable:
+        print("[generator] waiting for Kafka...")
+        time.sleep(5)
 
 MERCHANTS = ["grocery", "fuel", "electronics", "restaurant", "travel", "pharmacy", "luxury"]
 COUNTRIES = ["US", "CA", "MX", "IN", "GB", "FR", "AE"]

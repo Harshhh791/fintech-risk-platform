@@ -1,6 +1,7 @@
 import json
 import os
 from datetime import datetime
+import time
 
 import numpy as np
 import psycopg2
@@ -65,14 +66,21 @@ def insert_row(conn, event, is_fraud_pred, score):
 
 print(f"[consumer] reading topic={TOPIC} from {KAFKA_BOOTSTRAP}")
 
-consumer = KafkaConsumer(
-    TOPIC,
-    bootstrap_servers=KAFKA_BOOTSTRAP,
-    value_deserializer=lambda m: json.loads(m.decode("utf-8")),
-    auto_offset_reset="earliest",
-    enable_auto_commit=True,
-    group_id="fintech-consumer-group",
-)
+while True:
+    try:
+        consumer = KafkaConsumer(
+            TOPIC,
+            bootstrap_servers=KAFKA_BOOTSTRAP,
+            value_deserializer=lambda m: json.loads(m.decode("utf-8")),
+            auto_offset_reset="earliest",
+            enable_auto_commit=True,
+            group_id="fintech-consumer-group",
+        )
+        print("[consumer] connected to Kafka")
+        break
+    except Exception as e:
+        print(f"[consumer] waiting for Kafka... {e}")
+        time.sleep(5)
 
 conn = connect_db()
 
