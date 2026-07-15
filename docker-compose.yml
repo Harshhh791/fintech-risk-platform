@@ -61,9 +61,24 @@ services:
       context: .
       dockerfile: ./services/dashboard/Dockerfile
     depends_on:
-      - postgres
+      - api
     ports:
       - "8501:8501"
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: fintech
+      DB_USER: fintech
+      DB_PASS: fintech
+
+  api:
+    build:
+      context: .
+      dockerfile: ./services/api/Dockerfile
+    depends_on:
+      - postgres
+    ports:
+      - "8000:8000"
     environment:
       DB_HOST: postgres
       DB_PORT: 5432
